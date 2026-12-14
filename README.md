@@ -87,16 +87,6 @@ Observações:
 
 **Teste com leitor de tela (roteiro):** com NVDA (Windows) ou VoiceOver (macOS), navegar por landmarks (`D` no NVDA / rotor no VoiceOver), usar Tab a partir do topo (skip link → logo → menu → CTA), filtrar em `/busca` e verificar o anúncio "N profissionais encontrades", abrir um perfil e acionar "Solicitar contato" (anúncio da confirmação).
 
-## Resultados do Lighthouse
-
-Medidos localmente sobre o build de produção (`npm run build && npm start`), Lighthouse 12, Chrome headless:
-
-| Página | Perf. (mobile) | Perf. (desktop) | Acessibilidade | Boas práticas | SEO |
-| --- | --- | --- | --- | --- | --- |
-| `/` | 96 | 100 | 100 | 100 | 100 |
-| `/busca` | 96 | 100 | 100 | 100 | 100 |
-| `/profissionais/2` | 97 | 100 | 100 | 100 | 100 |
-
 ## Testes
 
 ```bash
@@ -112,20 +102,7 @@ npm test
 | `ProfessionalCard.test.tsx` | `article` nomeado, pronomes/modalidade, link "Ver perfil" com nome único |
 | `professionals.test.ts` | busca sem acento, combinação de filtros |
 
-## Deploy (Vercel)
-
-1. Suba o repositório para o GitHub.
-2. Em [vercel.com/new](https://vercel.com/new), importe o repositório. O framework Next.js é detectado sem configuração extra.
-3. Cada push na `main` gera deploy de produção; cada Pull Request gera um **Preview Deploy** com URL própria.
-
 Alternativa via CLI: `npx vercel` (preview) e `npx vercel --prod` (produção).
-
-## Proposta de rollback
-
-1. **Rollback instantâneo (preferencial):** no painel da Vercel → *Deployments* → escolher o último deploy saudável → **"Instant Rollback"** (ou `npx vercel rollback <url-do-deploy>`). Não exige novo build.
-2. **Preview antes de produção:** toda mudança entra por Pull Request; o Preview Deploy é validado (Lighthouse + teste manual) antes do merge.
-3. **Rollback por código:** `git revert <commit>` + push na `main`, gerando novo deploy com a versão anterior — mantém histórico auditável.
-4. A CI (GitHub Actions) bloqueia merges com tipos, testes ou build quebrados.
 
 ## Decisões técnicas
 
@@ -151,12 +128,3 @@ src/
 ├── lib/                    # registry, providers, tipos, regras de filtro
 └── styles/                 # theme.ts (tokens Marsha), GlobalStyle
 ```
-
-## Uso de IA e Refatoração
-
-> Preencha esta seção com o seu relato. Sugestão de estrutura:
-
-- **Onde a IA foi usada:** (ex.: geração do esqueleto do projeto, transcrição dos tokens do Figma, rascunho dos testes e deste README).
-- **Falhas/limitações encontradas:** (ex.: a navegação ficava oculta no jsdom e o teste falhava; `useSearchParams` fazia a lista renderizar só no cliente, gerando CLS de 0,22 no Lighthouse; um card usava `h3` logo após o `h1`, quebrando a hierarquia de títulos).
-- **Como foi refatorado:** (ex.: resultado inicial passou a vir do servidor via `searchParams`, zerando o CLS; inclusão de um `h2` oculto "Resultados da busca"; testes ajustados para abrir o menu antes de verificar a navegação).
-- Nenhum token, credencial ou dado pessoal real foi inserido em prompts (LGPD). Todos os dados de profissionais são fictícios.
