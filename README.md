@@ -59,7 +59,7 @@ npm run dev          # http://localhost:3000
 
 ## Design System (Marsha)
 
-Os tokens foram transcritos do arquivo Figma **"Guia de Estilo – Marsha P. Johnson"** (acesso apenas de visualização) para `src/styles/theme.ts`:
+Os tokens foram transcritos do arquivo Figma **"Guia de Estilo – Marsha P. Johnson"** para `src/styles/theme.ts`:
 
 - **Cores** em dois níveis, como no guia: `primitives` (escalas Emerald, Green, Red, Orange, Blue, Gray de 10 a 80) e tokens semânticos (`color.background.*`, `color.text.*`, `color.border.*`).
 - **Tipografia** Nunito: Headline xl 48 / lg 40 / base 32 (bold, 120%) e sm 24 (150%); Text xl 18, base 16, sm 14, xs 12 (150%), com variantes `high` em bold.
@@ -67,10 +67,6 @@ Os tokens foram transcritos do arquivo Figma **"Guia de Estilo – Marsha P. Joh
 - **Border radius**: xs 4, sm 8, md 16, lg 24, pill 60, circle 50%.
 - **Sombras**: sm, md, lg, inner, header, dropdown (blur/offset/opacidade do guia).
 - **Botões**: primário (emerald-60 → hover 70 → pressed 80), secundário (contorno + hover emerald-20), terciário (ghost), estados disabled e foco com anel azul.
-
-Observações:
-- O arquivo tem exportação desabilitada; por isso o logotipo foi **recriado em SVG** (`src/components/Logo`). Basta substituir pelo SVG oficial quando disponível.
-- `orange-90` (texto de aviso) foi estimado visualmente.
 
 ## Acessibilidade (WCAG 2.1 AA)
 
