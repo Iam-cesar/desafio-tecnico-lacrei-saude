@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { ProfessionalFilters } from '@/lib/types';
+import { MAX_QUERY_LENGTH, type ProfessionalFilters } from '@/lib/types';
 import { Button } from '@/components/Button';
 import { CloseIcon } from '@/components/icons';
 import { Form, Field, Label, Input, Select, ClearWrap } from '@/components/SearchFilters/styles';
@@ -29,6 +29,7 @@ export function SearchFilters({ value, specialties, onChange, onClear }: SearchF
           type="search"
           inputMode="search"
           autoComplete="off"
+          maxLength={MAX_QUERY_LENGTH}
           placeholder="Ex.: psicologia, Recife"
           value={value.query}
           onChange={(e) => onChange({ ...value, query: e.target.value })}

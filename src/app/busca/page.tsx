@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { SearchView } from '@/views/SearchView';
 import { getSpecialties, listProfessionals } from '@/lib/professionals';
-import type { Modality } from '@/lib/types';
+import { MAX_QUERY_LENGTH, type Modality } from '@/lib/types';
 
 export const metadata: Metadata = {
   title: 'Buscar atendimento',
@@ -17,7 +17,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const sp = await searchParams;
   const m = first(sp.modalidade);
   const initialFilters = {
-    query: first(sp.q),
+    query: first(sp.q).slice(0, MAX_QUERY_LENGTH),
     specialty: first(sp.especialidade),
     modality: (m === 'online' || m === 'presencial' ? m : '') as Modality | '',
   };

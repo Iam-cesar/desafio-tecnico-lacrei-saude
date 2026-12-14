@@ -25,7 +25,7 @@ describe('SearchFilters', () => {
   it('é um landmark de busca com campos rotulados', () => {
     renderWithTheme(<Harness />);
     expect(screen.getByRole('search', { name: 'Filtrar pessoas profissionais' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Nome, especialidade ou cidade')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome, especialidade ou cidade')).toHaveAttribute('maxLength', '100');
     expect(screen.getByLabelText('Especialidade')).toBeInTheDocument();
     expect(screen.getByLabelText('Modalidade')).toBeInTheDocument();
   });
