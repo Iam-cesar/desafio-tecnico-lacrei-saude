@@ -98,6 +98,15 @@ npm test
 | `ProfessionalCard.test.tsx` | `article` nomeado, pronomes/modalidade, link "Ver perfil" com nome único |
 | `professionals.test.ts` | busca sem acento, combinação de filtros |
 
+Alternativa via CLI: `npx vercel` (preview) e `npx vercel --prod` (produção).
+
+## Decisões técnicas
+
+- **App Router + Server Components nas rotas**, com as views em `src/views` como Client Components (styled-components precisa de contexto React). Os dados vêm do servidor já renderizados, então não há tela em branco nem layout shift.
+- **Estado da busca na URL**: links de busca podem ser compartilhados e o botão voltar funciona. A primeira lista vem do servidor; as alterações seguintes consultam `/api/profissionais` com debounce de 250 ms e `AbortController`.
+- **Linguagem neutra** ("profissionais encontrades", "Dre.") e exibição de pronomes, coerente com a missão da Lacrei.
+- **Fonte auto-hospedada** para evitar requisição a terceiros e reduzir LCP.
+- **Headers de segurança** (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) em `next.config.ts`.
 
 ## Estrutura
 
