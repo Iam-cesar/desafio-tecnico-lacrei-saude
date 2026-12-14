@@ -59,7 +59,7 @@ npm run dev          # http://localhost:3000
 
 ## Design System (Marsha)
 
-Os tokens foram transcritos do arquivo Figma **"Guia de Estilo – Marsha P. Johnson"** (acesso apenas de visualização) para `src/styles/theme.ts`:
+Os tokens foram transcritos do arquivo Figma **"Guia de Estilo – Marsha P. Johnson"** para `src/styles/theme.ts`:
 
 - **Cores** em dois níveis, como no guia: `primitives` (escalas Emerald, Green, Red, Orange, Blue, Gray de 10 a 80) e tokens semânticos (`color.background.*`, `color.text.*`, `color.border.*`).
 - **Tipografia** Nunito: Headline xl 48 / lg 40 / base 32 (bold, 120%) e sm 24 (150%); Text xl 18, base 16, sm 14, xs 12 (150%), com variantes `high` em bold.
@@ -67,10 +67,6 @@ Os tokens foram transcritos do arquivo Figma **"Guia de Estilo – Marsha P. Joh
 - **Border radius**: xs 4, sm 8, md 16, lg 24, pill 60, circle 50%.
 - **Sombras**: sm, md, lg, inner, header, dropdown (blur/offset/opacidade do guia).
 - **Botões**: primário (emerald-60 → hover 70 → pressed 80), secundário (contorno + hover emerald-20), terciário (ghost), estados disabled e foco com anel azul.
-
-Observações:
-- O arquivo tem exportação desabilitada; por isso o logotipo foi **recriado em SVG** (`src/components/Logo`). Basta substituir pelo SVG oficial quando disponível.
-- `orange-90` (texto de aviso) foi estimado visualmente.
 
 ## Acessibilidade (WCAG 2.1 AA)
 
@@ -87,16 +83,6 @@ Observações:
 
 **Teste com leitor de tela (roteiro):** com NVDA (Windows) ou VoiceOver (macOS), navegar por landmarks (`D` no NVDA / rotor no VoiceOver), usar Tab a partir do topo (skip link → logo → menu → CTA), filtrar em `/busca` e verificar o anúncio "N profissionais encontrades", abrir um perfil e acionar "Solicitar contato" (anúncio da confirmação).
 
-## Resultados do Lighthouse
-
-Medidos localmente sobre o build de produção (`npm run build && npm start`), Lighthouse 12, Chrome headless:
-
-| Página | Perf. (mobile) | Perf. (desktop) | Acessibilidade | Boas práticas | SEO |
-| --- | --- | --- | --- | --- | --- |
-| `/` | 96 | 100 | 100 | 100 | 100 |
-| `/busca` | 96 | 100 | 100 | 100 | 100 |
-| `/profissionais/2` | 97 | 100 | 100 | 100 | 100 |
-
 ## Testes
 
 ```bash
@@ -112,28 +98,6 @@ npm test
 | `ProfessionalCard.test.tsx` | `article` nomeado, pronomes/modalidade, link "Ver perfil" com nome único |
 | `professionals.test.ts` | busca sem acento, combinação de filtros |
 
-## Deploy (Vercel)
-
-1. Suba o repositório para o GitHub.
-2. Em [vercel.com/new](https://vercel.com/new), importe o repositório. O framework Next.js é detectado sem configuração extra.
-3. Cada push na `main` gera deploy de produção; cada Pull Request gera um **Preview Deploy** com URL própria.
-
-Alternativa via CLI: `npx vercel` (preview) e `npx vercel --prod` (produção).
-
-## Proposta de rollback
-
-1. **Rollback instantâneo (preferencial):** no painel da Vercel → *Deployments* → escolher o último deploy saudável → **"Instant Rollback"** (ou `npx vercel rollback <url-do-deploy>`). Não exige novo build.
-2. **Preview antes de produção:** toda mudança entra por Pull Request; o Preview Deploy é validado (Lighthouse + teste manual) antes do merge.
-3. **Rollback por código:** `git revert <commit>` + push na `main`, gerando novo deploy com a versão anterior — mantém histórico auditável.
-4. A CI (GitHub Actions) bloqueia merges com tipos, testes ou build quebrados.
-
-## Decisões técnicas
-
-- **App Router + Server Components nas rotas**, com as views em `src/views` como Client Components (styled-components precisa de contexto React). Os dados vêm do servidor já renderizados, então não há tela em branco nem layout shift.
-- **Estado da busca na URL**: links de busca podem ser compartilhados e o botão voltar funciona. A primeira lista vem do servidor; as alterações seguintes consultam `/api/profissionais` com debounce de 250 ms e `AbortController`.
-- **Linguagem neutra** ("profissionais encontrades", "Dre.") e exibição de pronomes, coerente com a missão da Lacrei.
-- **Fonte auto-hospedada** para evitar requisição a terceiros e reduzir LCP.
-- **Headers de segurança** (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) em `next.config.ts`.
 
 ## Estrutura
 
@@ -151,12 +115,3 @@ src/
 ├── lib/                    # registry, providers, tipos, regras de filtro
 └── styles/                 # theme.ts (tokens Marsha), GlobalStyle
 ```
-
-## Uso de IA e Refatoração
-
-> Preencha esta seção com o seu relato. Sugestão de estrutura:
-
-- **Onde a IA foi usada:** (ex.: geração do esqueleto do projeto, transcrição dos tokens do Figma, rascunho dos testes e deste README).
-- **Falhas/limitações encontradas:** (ex.: a navegação ficava oculta no jsdom e o teste falhava; `useSearchParams` fazia a lista renderizar só no cliente, gerando CLS de 0,22 no Lighthouse; um card usava `h3` logo após o `h1`, quebrando a hierarquia de títulos).
-- **Como foi refatorado:** (ex.: resultado inicial passou a vir do servidor via `searchParams`, zerando o CLS; inclusão de um `h2` oculto "Resultados da busca"; testes ajustados para abrir o menu antes de verificar a navegação).
-- Nenhum token, credencial ou dado pessoal real foi inserido em prompts (LGPD). Todos os dados de profissionais são fictícios.

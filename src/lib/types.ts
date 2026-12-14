@@ -15,6 +15,8 @@ export interface Professional {
   languages: string[];
 }
 
+export const MAX_QUERY_LENGTH = 100;
+
 export interface ProfessionalFilters {
   query?: string;
   specialty?: string;

@@ -1,5 +1,5 @@
 import data from '@/data/professionals.json';
-import type { Professional, ProfessionalFilters } from './types';
+import { MAX_QUERY_LENGTH, type Professional, type ProfessionalFilters } from './types';
 
 const professionals = data as Professional[];
 
@@ -20,7 +20,7 @@ export function filterProfessionals(
   list: Professional[],
   { query = '', specialty = '', modality = '' }: ProfessionalFilters,
 ): Professional[] {
-  const q = normalize(query);
+  const q = normalize(query.slice(0, MAX_QUERY_LENGTH));
   return list.filter((p) => {
     const matchesQuery =
       !q ||

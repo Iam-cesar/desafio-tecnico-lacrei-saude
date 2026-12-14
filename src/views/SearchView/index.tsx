@@ -61,7 +61,9 @@ export function SearchView({ initialFilters, initialResults, specialties }: Sear
 
   const statusText = loading
     ? 'Buscando profissionais…'
-    : `${results.length} ${results.length === 1 ? 'profissional encontrade' : 'profissionais encontrades'}`;
+    : error
+      ? ''
+      : `${results.length} ${results.length === 1 ? 'profissional encontrade' : 'profissionais encontrades'}`;
 
   return (
     <>
@@ -96,7 +98,7 @@ export function SearchView({ initialFilters, initialResults, specialties }: Sear
         )}
 
         <h2 className="sr-only">Resultados da busca</h2>
-        {results.length > 0 && (
+        {!error && results.length > 0 && (
           <Grid role="list" aria-label="Resultados da busca">
             {results.map((p) => (
               <li key={p.id}>
