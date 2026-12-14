@@ -35,6 +35,11 @@ export const GlobalStyle = createGlobalStyle`
   a { color: ${({ theme }) => theme.color.text.accent}; }
   a:hover { color: ${({ theme }) => theme.color.text.hover}; }
 
+  :root {
+    --vlibras-btn-focus-visible-outline: 3px solid ${({ theme }) => theme.color.border.focus};
+    --vlibras-btn-focus-visible-shadow: 0 0 0 2px ${({ theme }) => theme.color.border.focusOffset};
+  }
+
   :focus-visible {
     outline: 3px solid ${({ theme }) => theme.color.border.focus};
     outline-offset: 2px;
