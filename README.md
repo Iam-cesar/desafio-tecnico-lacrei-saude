@@ -71,13 +71,14 @@ Os tokens foram transcritos do arquivo Figma **"Guia de Estilo – Marsha P. Joh
 ## Acessibilidade (WCAG 2.1 AA)
 
 - HTML semântico com landmarks (`header`, `nav`, `main`, `footer`, `role="search"`), hierarquia de títulos sem saltos.
-- Link **"Pular para o conteúdo"** como primeiro item focável.
+- Atalhos no padrão gov.br como primeiros itens focáveis: **"Ir para o conteúdo [1]"**, **"Ir para o menu [2]"** e **"Ir para o rodapé [3]"**, com `accessKey`. No mobile, o atalho do menu abre o menu e coloca o foco nele.
 - Navegação 100% por teclado; foco sempre visível (anel `blue-60` com offset).
 - Menu mobile com `aria-expanded`/`aria-controls`, fecha com **Esc** e ao trocar de rota.
 - `aria-current="page"` no link ativo e no breadcrumb.
 - Contagem de resultados em região viva (`role="status"`, `aria-live="polite"`) — leitores de tela anunciam o resultado de cada filtro.
-- Links externos das redes informam "site externo – abrirá uma nova janela" (texto exigido no guia do Footer) e usam `rel="noopener noreferrer"`.
-- Ícones decorativos com `aria-hidden`; botões só com ícone têm `aria-label`.
+- Links das redes sociais abrem na mesma aba (e-MAG 1.9) e informam "site externo" em texto visível só para leitores de tela.
+- Ícones decorativos com `aria-hidden`; botões só com ícone têm `aria-label`, e links só com ícone têm texto `sr-only`.
+- `<noscript>` avisa quais funções dependem de JavaScript.
 - Respeita `prefers-reduced-motion`.
 - Contraste: textos usam `gray-70/80` e `emerald-60+` sobre fundos claros (AA).
 
@@ -92,13 +93,13 @@ npm test
 | Arquivo | Cobre |
 | --- | --- |
 | `Button.test.tsx` | clique, teclado (Enter/Espaço), modo link, disabled, ícone oculto do leitor de tela |
-| `Header.test.tsx` | landmarks, links, `aria-current`, menu mobile com `aria-expanded` e Esc |
-| `Footer.test.tsx` | links institucionais, redes externas (`target`/`rel`/rótulo), botão voltar ao topo |
+| `Header.test.tsx` | landmarks, links, `aria-current`, menu mobile com `aria-expanded` e Esc, abertura pelo atalho `#menu` |
+| `Footer.test.tsx` | links institucionais, redes externas na mesma aba com rótulo "site externo", botão voltar ao topo |
+| `SkipLink.test.tsx` | atalhos para conteúdo, menu e rodapé com `accessKey` 1/2/3 |
+| `Logo.test.tsx` | ids únicos do `<title>` quando há mais de um logo na página |
 | `SearchFilters.test.tsx` | campos rotulados, propagação de filtros, "Limpar filtros" habilitado/desabilitado |
 | `ProfessionalCard.test.tsx` | `article` nomeado, pronomes/modalidade, link "Ver perfil" com nome único |
 | `professionals.test.ts` | busca sem acento, combinação de filtros |
-
-Alternativa via CLI: `npx vercel` (preview) e `npx vercel --prod` (produção).
 
 ## Decisões técnicas
 
@@ -107,6 +108,24 @@ Alternativa via CLI: `npx vercel` (preview) e `npx vercel --prod` (produção).
 - **Linguagem neutra** ("profissionais encontrades", "Dre.") e exibição de pronomes, coerente com a missão da Lacrei.
 - **Fonte auto-hospedada** para evitar requisição a terceiros e reduzir LCP.
 - **Headers de segurança** (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) em `next.config.ts`.
+
+## Uso de IA e Refatoração
+
+Usei IA (Claude) como apoio no desenvolvimento, sempre com revisão minha. Nenhuma senha, chave de acesso ou dado pessoal real foi compartilhado com a ferramenta (LGPD), e os profissionais exibidos no site são fictícios.
+
+**Como trabalhei:** dividi o trabalho entre "agentes" de IA com papéis diferentes, como numa equipe. Um planeja, outro escreve o código, outro testa, outro usa o site como uma pessoa usaria e outro revisa tudo antes de salvar. Cada etapa confere a anterior, e nada vai para o ar sem passar nos testes.
+
+**Onde a IA errou e como corrigi:**
+- **Acessibilidade:** uma avaliação do governo (ASES/e-MAG) encontrou 16 problemas graves, por exemplo imagem sem descrição, ícones sem texto para leitores de tela e falta de atalhos de teclado. Corrigi todos.
+- **Visual:** uma dessas correções desalinhou listas do site. O teste no navegador percebeu, e eu ajustei.
+- **Celular:** um atalho de teclado não funcionava em telas pequenas. A revisão apontou, e eu corrigi.
+- **Testes:** faltavam testes para essas partes, e eu os incluí.
+
+## Publicação e Rollback
+
+- **Prévia antes de publicar:** cada mudança ganha um link de prévia na Vercel, onde é testada antes de ir para o site oficial.
+- **Publicação segura:** o site oficial só é atualizado depois que todos os testes passam.
+- **Rollback:** se algo der errado, a Vercel volta o site para a versão anterior com um clique e em segundos (Instant Rollback). Depois, o problema é corrigido com calma e a nova versão passa de novo pela prévia antes de voltar ao ar.
 
 ## Estrutura
 
