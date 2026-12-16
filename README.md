@@ -5,6 +5,8 @@ Aplicação com duas páginas principais conectadas por roteamento — **acolhim
 - **Deploy:** https://desafio-tecnico-lacrei-saude-zeta.vercel.app
 - **Repositório:** https://github.com/Iam-cesar/desafio-tecnico-lacrei-saude
 
+<img width="1486" height="981" alt="image" src="https://github.com/user-attachments/assets/c5a70f3a-1769-46db-9e39-998a607cbe53" />
+
 ## Stack
 
 | Item | Escolha |
