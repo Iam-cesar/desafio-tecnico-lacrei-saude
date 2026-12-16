@@ -71,13 +71,14 @@ Os tokens foram transcritos do arquivo Figma **"Guia de Estilo – Marsha P. Joh
 ## Acessibilidade (WCAG 2.1 AA)
 
 - HTML semântico com landmarks (`header`, `nav`, `main`, `footer`, `role="search"`), hierarquia de títulos sem saltos.
-- Link **"Pular para o conteúdo"** como primeiro item focável.
+- Atalhos no padrão gov.br como primeiros itens focáveis: **"Ir para o conteúdo [1]"**, **"Ir para o menu [2]"** e **"Ir para o rodapé [3]"**, com `accessKey`. No mobile, o atalho do menu abre o menu e coloca o foco nele.
 - Navegação 100% por teclado; foco sempre visível (anel `blue-60` com offset).
 - Menu mobile com `aria-expanded`/`aria-controls`, fecha com **Esc** e ao trocar de rota.
 - `aria-current="page"` no link ativo e no breadcrumb.
 - Contagem de resultados em região viva (`role="status"`, `aria-live="polite"`) — leitores de tela anunciam o resultado de cada filtro.
-- Links externos das redes informam "site externo – abrirá uma nova janela" (texto exigido no guia do Footer) e usam `rel="noopener noreferrer"`.
-- Ícones decorativos com `aria-hidden`; botões só com ícone têm `aria-label`.
+- Links das redes sociais abrem na mesma aba (e-MAG 1.9) e informam "site externo" em texto visível só para leitores de tela.
+- Ícones decorativos com `aria-hidden`; botões só com ícone têm `aria-label`, e links só com ícone têm texto `sr-only`.
+- `<noscript>` avisa quais funções dependem de JavaScript.
 - Respeita `prefers-reduced-motion`.
 - Contraste: textos usam `gray-70/80` e `emerald-60+` sobre fundos claros (AA).
 
@@ -92,8 +93,10 @@ npm test
 | Arquivo | Cobre |
 | --- | --- |
 | `Button.test.tsx` | clique, teclado (Enter/Espaço), modo link, disabled, ícone oculto do leitor de tela |
-| `Header.test.tsx` | landmarks, links, `aria-current`, menu mobile com `aria-expanded` e Esc |
-| `Footer.test.tsx` | links institucionais, redes externas (`target`/`rel`/rótulo), botão voltar ao topo |
+| `Header.test.tsx` | landmarks, links, `aria-current`, menu mobile com `aria-expanded` e Esc, abertura pelo atalho `#menu` |
+| `Footer.test.tsx` | links institucionais, redes externas na mesma aba com rótulo "site externo", botão voltar ao topo |
+| `SkipLink.test.tsx` | atalhos para conteúdo, menu e rodapé com `accessKey` 1/2/3 |
+| `Logo.test.tsx` | ids únicos do `<title>` quando há mais de um logo na página |
 | `SearchFilters.test.tsx` | campos rotulados, propagação de filtros, "Limpar filtros" habilitado/desabilitado |
 | `ProfessionalCard.test.tsx` | `article` nomeado, pronomes/modalidade, link "Ver perfil" com nome único |
 | `professionals.test.ts` | busca sem acento, combinação de filtros |
@@ -107,6 +110,37 @@ Alternativa via CLI: `npx vercel` (preview) e `npx vercel --prod` (produção).
 - **Linguagem neutra** ("profissionais encontrades", "Dre.") e exibição de pronomes, coerente com a missão da Lacrei.
 - **Fonte auto-hospedada** para evitar requisição a terceiros e reduzir LCP.
 - **Headers de segurança** (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) em `next.config.ts`.
+
+## Uso de IA e Refatoração
+
+Usei IA (Claude, via Claude Code) durante o desenvolvimento, sempre com revisão humana. Nenhum token, credencial ou dado pessoal real foi colocado nos prompts (LGPD): os profissionais exibidos são fictícios (`src/data/professionals.json`).
+
+**Fluxo com agentes.** Cada tarefa passou por agentes com papéis separados, coordenados por um agente principal:
+
+1. um **arquiteto** planeja a mudança;
+2. um **implementador** escreve o código seguindo as convenções do projeto;
+3. um **testador** roda lint, tipos e Jest;
+4. um **testador de navegador** percorre os fluxos em 375px e 1280px, com teclado e árvore de acessibilidade;
+5. um **revisor** analisa o diff antes de qualquer commit.
+
+O contexto do projeto (arquitetura, convenções e decisões) fica em notas mantidas a cada sessão, para que cada agente parta das mesmas regras. Esses passos de verificação independentes pegam erros que um único passo de geração deixaria passar. Nada entra na `main` sem os testes e o CI passarem.
+
+**Onde a IA foi usada:** estrutura inicial dos componentes, tradução dos tokens do Design System para o tema, testes de componentes, revisão de código e correções a partir do relatório de acessibilidade ASES/e-MAG.
+
+**Falhas e limitações encontradas e como foram corrigidas:**
+- **Acessibilidade (WCAG/e-MAG):** o relatório ASES apontou 16 erros críticos (84,29%) no código gerado:
+  - `id` duplicado no `<title>` do logo, resolvido com `useId`;
+  - `role="list"` redundante nas listas;
+  - imagem com `alt=""`;
+  - links só com ícone, sem texto;
+  - redes sociais abrindo em nova aba;
+  - ausência de `<noscript>` e de atalhos de teclado.
+
+  Cada item foi mapeado para a causa no HTML e corrigido.
+- **Correção que gerou outra falha:** remover `role="list"` fez as listas voltarem a mostrar marcadores e recuo, porque o reset global dependia desse seletor. Só o teste no navegador detectou isso, e o reset foi movido para todo `ul`/`ol`.
+- **Comportamento em telas pequenas:** o atalho "Ir para o menu" não fazia nada no mobile, porque o menu ficava com `display: none`. O revisor apontou o problema: agora o atalho abre o menu e move o foco, e o Esc devolve o foco ao botão.
+- **Estilização e validação:** a seta dos selects de filtro precisou de ajuste. A busca ganhou limite de 100 caracteres e passou a ocultar resultados antigos quando a requisição falha.
+- **Testes:** os testes gerados não cobriam atalhos nem ids únicos. Foram acrescentados `SkipLink.test.tsx`, `Logo.test.tsx` e o caso do atalho no `Header.test.tsx`.
 
 ## Estrutura
 
