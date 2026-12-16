@@ -101,8 +101,6 @@ npm test
 | `ProfessionalCard.test.tsx` | `article` nomeado, pronomes/modalidade, link "Ver perfil" com nome único |
 | `professionals.test.ts` | busca sem acento, combinação de filtros |
 
-Alternativa via CLI: `npx vercel` (preview) e `npx vercel --prod` (produção).
-
 ## Decisões técnicas
 
 - **App Router + Server Components nas rotas**, com as views em `src/views` como Client Components (styled-components precisa de contexto React). Os dados vêm do servidor já renderizados, então não há tela em branco nem layout shift.
@@ -141,6 +139,27 @@ O contexto do projeto (arquitetura, convenções e decisões) fica em notas mant
 - **Comportamento em telas pequenas:** o atalho "Ir para o menu" não fazia nada no mobile, porque o menu ficava com `display: none`. O revisor apontou o problema: agora o atalho abre o menu e move o foco, e o Esc devolve o foco ao botão.
 - **Estilização e validação:** a seta dos selects de filtro precisou de ajuste. A busca ganhou limite de 100 caracteres e passou a ocultar resultados antigos quando a requisição falha.
 - **Testes:** os testes gerados não cobriam atalhos nem ids únicos. Foram acrescentados `SkipLink.test.tsx`, `Logo.test.tsx` e o caso do atalho no `Header.test.tsx`.
+
+## Deploy, Preview e Rollback
+
+O deploy usa a integração Git da Vercel:
+
+- **Preview Deploy:** cada push numa branch, e cada PR, gera uma URL própria de preview. A mudança é validada nessa URL (navegação, acessibilidade, layout) antes do merge, sem tocar na produção. O check da Vercel aparece na PR junto com o CI.
+- **Produção:** só o merge na `main` publica em produção, e só depois de o CI (`test-and-build`) passar.
+
+**Proposta de rollback.** Se uma versão com problema chegar à produção:
+
+1. **Rollback instantâneo (primeira resposta):**
+   - Abra o painel da Vercel, vá em **Deployments**, escolha o último deploy de produção estável e clique em **Instant Rollback**.
+   - Pela CLI, use `npx vercel rollback <url-do-deploy-anterior>`.
+   - O domínio de produção volta a apontar para um build que já existe, sem rebuild, e a troca é imediata.
+   - No plano Hobby, só dá para voltar ao deploy de produção imediatamente anterior. Nos planos pagos, a qualquer deploy de produção anterior.
+2. **Correção definitiva no código:** faça `git revert <merge-commit>` numa branch, abra a PR e valide o preview. O merge na `main` gera um novo build de produção, que só assume o domínio depois do passo 3.
+3. **Volta ao fluxo normal:**
+   - Depois de um rollback, a Vercel deixa de promover automaticamente os novos deploys da `main`.
+   - Quando a correção estiver no ar e validada, promova o deploy com **Promote to Production** no painel ou `npx vercel promote <url>`, e o fluxo automático volta.
+
+Um preview aprovado também pode ser promovido direto para produção (`npx vercel promote <url-do-preview>`). Nesse caso a Vercel refaz o build com as variáveis de produção. Isso é útil para recolocar no ar uma versão já testada.
 
 ## Estrutura
 
