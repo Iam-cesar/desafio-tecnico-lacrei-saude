@@ -2,8 +2,8 @@
 
 Aplicação com duas páginas principais conectadas por roteamento — **acolhimento/missão** e **busca de atendimento** (com página de detalhes da pessoa profissional) — seguindo o **Marsha Design System** da Lacrei Saúde, com foco em acessibilidade, responsividade e performance.
 
-- **Deploy:** `[https://<seu-projeto>.vercel.app](https://desafio-tecnico-lacrei-saude-zeta.vercel.app/busca)` 
-- **Repositório:** `https://github.com/<seu-usuario>/lacrei-saude-desafio-front`
+- **Deploy:** [https://<seu-projeto>.vercel.app](https://desafio-tecnico-lacrei-saude-zeta.vercel.app/busca) 
+- **Repositório:** [`https://github.com/<seu-usuario>/lacrei-saude-desafio-front`](https://github.com/Iam-cesar/desafio-tecnico-lacrei-saude)
 
 ## Stack
 
