@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event';
-import { renderWithTheme, screen, within } from '@/test-utils';
+import { act, renderWithTheme, screen, within } from '@/test-utils';
 import { Header, NAV_LINKS } from '@/components/Header';
 
 jest.mock('next/navigation', () => ({
@@ -51,6 +51,22 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: 'Abrir menu' })).toHaveAttribute(
       'aria-expanded',
       'false',
+    );
+  });
+
+  it('expõe o nav com id menu e abre ao receber hashchange #menu', async () => {
+    renderWithTheme(<Header />);
+    const toggle = screen.getByRole('button', { name: 'Abrir menu' });
+    expect(toggle).toHaveAttribute('aria-controls', 'menu');
+    expect(document.getElementById('menu')).toHaveAttribute('aria-label', 'Navegação principal');
+
+    act(() => {
+      window.location.hash = '#menu';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(await screen.findByRole('button', { name: 'Fechar menu' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
     );
   });
 });

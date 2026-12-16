@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/Button';
@@ -16,7 +16,8 @@ export const NAV_LINKS = [
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const navId = useId();
+  const navRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(function closeMenuOnRouteChange() {
     setOpen(false);
@@ -24,10 +25,32 @@ export function Header() {
 
   useEffect(function closeMenuOnEscape() {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
+
+  useEffect(function openMenuWhenSkipLinkTargetsIt() {
+    const reveal = () => {
+      setOpen(true);
+      requestAnimationFrame(() => navRef.current?.focus());
+    };
+    const onHashChange = () => window.location.hash === '#menu' && reveal();
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.('a[href="#menu"]')) reveal();
+    };
+    onHashChange();
+    window.addEventListener('hashchange', onHashChange);
+    document.addEventListener('click', onClick);
+    return function removeSkipLinkListeners() {
+      window.removeEventListener('hashchange', onHashChange);
+      document.removeEventListener('click', onClick);
+    };
+  }, []);
 
   return (
     <Bar>
@@ -36,8 +59,8 @@ export function Header() {
           <Logo height={40} />
         </LogoLink>
 
-        <Nav id={navId} $open={open} aria-label="Navegação principal">
-          <NavList role="list">
+        <Nav id="menu" ref={navRef} tabIndex={-1} $open={open} aria-label="Navegação principal">
+          <NavList>
             {NAV_LINKS.map(({ href, label }) => (
               <li key={href}>
                 <NavLink href={href} aria-current={pathname === href ? 'page' : undefined}>
@@ -55,9 +78,10 @@ export function Header() {
             </Button>
           </DesktopOnly>
           <MenuToggle
+            ref={toggleRef}
             type="button"
             aria-expanded={open}
-            aria-controls={navId}
+            aria-controls="menu"
             aria-label={open ? 'Fechar menu' : 'Abrir menu'}
             onClick={() => setOpen((v) => !v)}
           >

@@ -1,21 +1,24 @@
 'use client';
 
-import styled from 'styled-components';
+import React from 'react';
+import { Link, List } from '@/components/SkipLink/styles';
 
-export const SkipLink = styled.a.attrs({ href: '#conteudo' })`
-  position: absolute;
-  left: ${({ theme }) => theme.spacing.s};
-  top: -100px;
-  z-index: 100;
-  padding: ${({ theme }) => `${theme.spacing['2xs']} ${theme.spacing.s}`};
-  background: ${({ theme }) => theme.color.background.accent};
-  color: ${({ theme }) => theme.color.text.invert};
-  border-radius: ${({ theme }) => theme.radius.sm};
-  font-weight: 700;
-  text-decoration: none;
+const SHORTCUTS = [
+  { href: '#conteudo', key: '1', label: 'Ir para o conteúdo' },
+  { href: '#menu', key: '2', label: 'Ir para o menu' },
+  { href: '#rodape', key: '3', label: 'Ir para o rodapé' },
+];
 
-  &:focus {
-    top: ${({ theme }) => theme.spacing.s};
-    color: ${({ theme }) => theme.color.text.invert};
-  }
-`;
+export function SkipLink() {
+  return (
+    <List>
+      {SHORTCUTS.map(({ href, key, label }) => (
+        <li key={href}>
+          <Link href={href} accessKey={key}>
+            {label} [{key}]
+          </Link>
+        </li>
+      ))}
+    </List>
+  );
+}

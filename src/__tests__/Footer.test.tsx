@@ -16,13 +16,12 @@ describe('Footer', () => {
     });
   });
 
-  it('redes sociais externas abrem em nova aba com rel seguro e descrição para leitor de tela', () => {
+  it('redes sociais externas têm texto acessível e não abrem nova janela', () => {
     renderWithTheme(<Footer />);
     SOCIAL_LINKS.filter((s) => s.href.startsWith('http')).forEach(({ label }) => {
       const link = screen.getByRole('link', { name: label });
-      expect(link).toHaveAttribute('target', '_blank');
-      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-      expect(label).toMatch(/abrirá uma nova janela/);
+      expect(link).not.toHaveAttribute('target');
+      expect(label).toMatch(/site externo/);
     });
   });
 

@@ -99,7 +99,7 @@ export function SearchView({ initialFilters, initialResults, specialties }: Sear
 
         <h2 className="sr-only">Resultados da busca</h2>
         {!error && results.length > 0 && (
-          <Grid role="list" aria-label="Resultados da busca">
+          <Grid aria-label="Resultados da busca">
             {results.map((p) => (
               <li key={p.id}>
                 <ProfessionalCard professional={p} />

@@ -45,7 +45,7 @@ export function HomeView() {
                   Buscar atendimento
                 </Button>
                 <Button
-                  href="#como-funciona"
+                  href="/#como-funciona"
                   variant="secondary"
                   icon={<ArrowRightIcon />}
                   iconPosition="end"
@@ -57,7 +57,7 @@ export function HomeView() {
             <Illustration>
               <Image
                 src="/ilustracao-acolhimento.svg"
-                alt=""
+                alt="Ilustração de duas pessoas lado a lado com um coração acima, simbolizando acolhimento"
                 width={480}
                 height={400}
                 priority
@@ -74,7 +74,7 @@ export function HomeView() {
             Garantir que cada pessoa se sinta segura ao buscar cuidado. Tecnologia também é uma
             forma de cuidado — e cada detalhe desta experiência foi pensado para incluir.
           </SectionLead>
-          <Cards role="list">
+          <Cards>
             {VALUES.map(({ Icon, title, text }) => (
               <ValueCard key={title}>
                 <Icon />

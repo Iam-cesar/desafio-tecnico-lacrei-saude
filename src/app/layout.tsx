@@ -30,9 +30,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR">
       <body>
+        <noscript>Algumas funções, como o filtro de busca e o menu no celular, precisam de JavaScript ativado.</noscript>
         <StyledComponentsRegistry>
           <Providers>
-            <SkipLink>Pular para o conteúdo</SkipLink>
+            <SkipLink />
             <Header />
             <MainContent>{children}</MainContent>
             <Footer />
