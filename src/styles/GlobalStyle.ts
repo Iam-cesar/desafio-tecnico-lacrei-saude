@@ -27,7 +27,7 @@ export const GlobalStyle = createGlobalStyle`
 
   h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
   h1, h2, h3, h4 { color: ${({ theme }) => theme.color.text.heading}; }
-  ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
+  ul, ol { list-style: none; padding: 0; }
 
   img, svg { display: block; max-width: 100%; }
   button, input, select, textarea { font: inherit; color: inherit; }
