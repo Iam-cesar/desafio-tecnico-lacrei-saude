@@ -1,6 +1,7 @@
 import React from 'react';
 
 export function Logo({ height = 40 }: { height?: number }) {
+  const titleId = React.useId();
   const width = (height * 170) / 48;
   return (
     <svg
@@ -8,10 +9,10 @@ export function Logo({ height = 40 }: { height?: number }) {
       height={height}
       viewBox="0 0 170 48"
       role="img"
-      aria-labelledby="logo-title"
+      aria-labelledby={titleId}
       focusable="false"
     >
-      <title id="logo-title">Lacrei Saúde</title>
+      <title id={titleId}>Lacrei Saúde</title>
       <g fill="#018762">
         <path d="M4 4h9v31h15v9H8a4 4 0 0 1-4-4V4Z" />
         <path d="M44 4H30a10 10 0 0 0 0 20h6a3 3 0 0 1 0 6H22v9h14a12 12 0 0 0 0-24h-6a2 2 0 0 1 0-4h14V4Z" />

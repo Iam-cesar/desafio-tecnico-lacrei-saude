@@ -32,22 +32,22 @@ export const FOOTER_LINKS = [
 export const SOCIAL_LINKS = [
   {
     href: 'https://www.facebook.com/lacreisaude',
-    label: 'Facebook site externo - abrirá uma nova janela',
+    label: 'Facebook da Lacrei Saúde (site externo)',
     Icon: FacebookIcon,
   },
   {
     href: 'https://www.instagram.com/lacrei.saude',
-    label: 'Instagram site externo - abrirá uma nova janela',
+    label: 'Instagram da Lacrei Saúde (site externo)',
     Icon: InstagramIcon,
   },
   {
     href: 'https://www.linkedin.com/company/lacrei',
-    label: 'LinkedIn site externo - abrirá uma nova janela',
+    label: 'LinkedIn da Lacrei Saúde (site externo)',
     Icon: LinkedinIcon,
   },
   {
     href: 'mailto:contato@lacreisaude.com.br',
-    label: 'E-mail - abrirá seu aplicativo de e-mail para escrever à Lacrei Saúde',
+    label: 'E-mail da Lacrei Saúde',
     Icon: MailIcon,
   },
 ];
@@ -62,14 +62,14 @@ export function Footer() {
   };
 
   return (
-    <Wrapper>
+    <Wrapper id="rodape">
       <Inner>
         <Top>
           <Link href="/" aria-label="Lacrei Saúde – página inicial">
             <Logo height={48} />
           </Link>
           <nav aria-label="Links institucionais">
-            <LinkList role="list">
+            <LinkList>
               {FOOTER_LINKS.map(({ href, label }) => (
                 <li key={label}>
                   <FooterLink href={href}>{label}</FooterLink>
@@ -85,17 +85,14 @@ export function Footer() {
         <Divider />
 
         <Bottom>
-          <Social role="list" aria-label="Redes sociais da Lacrei Saúde">
+          <Social aria-label="Redes sociais da Lacrei Saúde">
             {SOCIAL_LINKS.map(({ href, label, Icon }) => (
               <li key={href}>
                 <IconLink
                   href={href}
-                  aria-label={label}
-                  {...(href.startsWith('http')
-                    ? { target: '_blank', rel: 'noopener noreferrer' }
-                    : {})}
                 >
                   <Icon />
+                  <span className="sr-only">{label}</span>
                 </IconLink>
               </li>
             ))}
