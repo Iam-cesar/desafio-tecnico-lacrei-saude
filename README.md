@@ -111,55 +111,21 @@ npm test
 
 ## Uso de IA e Refatoração
 
-Usei IA (Claude, via Claude Code) durante o desenvolvimento, sempre com revisão humana. Nenhum token, credencial ou dado pessoal real foi colocado nos prompts (LGPD): os profissionais exibidos são fictícios (`src/data/professionals.json`).
+Usei IA (Claude) como apoio no desenvolvimento, sempre com revisão minha. Nenhuma senha, chave de acesso ou dado pessoal real foi compartilhado com a ferramenta (LGPD), e os profissionais exibidos no site são fictícios.
 
-**Fluxo com agentes.** Cada tarefa passou por agentes com papéis separados, coordenados por um agente principal:
+**Como trabalhei:** dividi o trabalho entre "agentes" de IA com papéis diferentes, como numa equipe. Um planeja, outro escreve o código, outro testa, outro usa o site como uma pessoa usaria e outro revisa tudo antes de salvar. Cada etapa confere a anterior, e nada vai para o ar sem passar nos testes.
 
-1. um **arquiteto** planeja a mudança;
-2. um **implementador** escreve o código seguindo as convenções do projeto;
-3. um **testador** roda lint, tipos e Jest;
-4. um **testador de navegador** percorre os fluxos em 375px e 1280px, com teclado e árvore de acessibilidade;
-5. um **revisor** analisa o diff antes de qualquer commit.
+**Onde a IA errou e como corrigi:**
+- **Acessibilidade:** uma avaliação do governo (ASES/e-MAG) encontrou 16 problemas graves, por exemplo imagem sem descrição, ícones sem texto para leitores de tela e falta de atalhos de teclado. Corrigi todos.
+- **Visual:** uma dessas correções desalinhou listas do site. O teste no navegador percebeu, e eu ajustei.
+- **Celular:** um atalho de teclado não funcionava em telas pequenas. A revisão apontou, e eu corrigi.
+- **Testes:** faltavam testes para essas partes, e eu os incluí.
 
-O contexto do projeto (arquitetura, convenções e decisões) fica em notas mantidas a cada sessão, para que cada agente parta das mesmas regras. Esses passos de verificação independentes pegam erros que um único passo de geração deixaria passar. Nada entra na `main` sem os testes e o CI passarem.
+## Publicação e Rollback
 
-**Onde a IA foi usada:** estrutura inicial dos componentes, tradução dos tokens do Design System para o tema, testes de componentes, revisão de código e correções a partir do relatório de acessibilidade ASES/e-MAG.
-
-**Falhas e limitações encontradas e como foram corrigidas:**
-- **Acessibilidade (WCAG/e-MAG):** o relatório ASES apontou 16 erros críticos (84,29%) no código gerado:
-  - `id` duplicado no `<title>` do logo, resolvido com `useId`;
-  - `role="list"` redundante nas listas;
-  - imagem com `alt=""`;
-  - links só com ícone, sem texto;
-  - redes sociais abrindo em nova aba;
-  - ausência de `<noscript>` e de atalhos de teclado.
-
-  Cada item foi mapeado para a causa no HTML e corrigido.
-- **Correção que gerou outra falha:** remover `role="list"` fez as listas voltarem a mostrar marcadores e recuo, porque o reset global dependia desse seletor. Só o teste no navegador detectou isso, e o reset foi movido para todo `ul`/`ol`.
-- **Comportamento em telas pequenas:** o atalho "Ir para o menu" não fazia nada no mobile, porque o menu ficava com `display: none`. O revisor apontou o problema: agora o atalho abre o menu e move o foco, e o Esc devolve o foco ao botão.
-- **Estilização e validação:** a seta dos selects de filtro precisou de ajuste. A busca ganhou limite de 100 caracteres e passou a ocultar resultados antigos quando a requisição falha.
-- **Testes:** os testes gerados não cobriam atalhos nem ids únicos. Foram acrescentados `SkipLink.test.tsx`, `Logo.test.tsx` e o caso do atalho no `Header.test.tsx`.
-
-## Deploy, Preview e Rollback
-
-O deploy usa a integração Git da Vercel:
-
-- **Preview Deploy:** cada push numa branch, e cada PR, gera uma URL própria de preview. A mudança é validada nessa URL (navegação, acessibilidade, layout) antes do merge, sem tocar na produção. O check da Vercel aparece na PR junto com o CI.
-- **Produção:** só o merge na `main` publica em produção, e só depois de o CI (`test-and-build`) passar.
-
-**Proposta de rollback.** Se uma versão com problema chegar à produção:
-
-1. **Rollback instantâneo (primeira resposta):**
-   - Abra o painel da Vercel, vá em **Deployments**, escolha o último deploy de produção estável e clique em **Instant Rollback**.
-   - Pela CLI, use `npx vercel rollback <url-do-deploy-anterior>`.
-   - O domínio de produção volta a apontar para um build que já existe, sem rebuild, e a troca é imediata.
-   - No plano Hobby, só dá para voltar ao deploy de produção imediatamente anterior. Nos planos pagos, a qualquer deploy de produção anterior.
-2. **Correção definitiva no código:** faça `git revert <merge-commit>` numa branch, abra a PR e valide o preview. O merge na `main` gera um novo build de produção, que só assume o domínio depois do passo 3.
-3. **Volta ao fluxo normal:**
-   - Depois de um rollback, a Vercel deixa de promover automaticamente os novos deploys da `main`.
-   - Quando a correção estiver no ar e validada, promova o deploy com **Promote to Production** no painel ou `npx vercel promote <url>`, e o fluxo automático volta.
-
-Um preview aprovado também pode ser promovido direto para produção (`npx vercel promote <url-do-preview>`). Nesse caso a Vercel refaz o build com as variáveis de produção. Isso é útil para recolocar no ar uma versão já testada.
+- **Prévia antes de publicar:** cada mudança ganha um link de prévia na Vercel, onde é testada antes de ir para o site oficial.
+- **Publicação segura:** o site oficial só é atualizado depois que todos os testes passam.
+- **Rollback:** se algo der errado, a Vercel volta o site para a versão anterior com um clique e em segundos (Instant Rollback). Depois, o problema é corrigido com calma e a nova versão passa de novo pela prévia antes de voltar ao ar.
 
 ## Estrutura
 
